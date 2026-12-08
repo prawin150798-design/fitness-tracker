@@ -153,14 +153,19 @@ async function sendAICoachMessage() {
       })
     });
     const data = await response.json();
-    if (!response.ok || !data.ok || !data.reply) throw new Error(data.error || "The coach could not answer.");
+    if (!response.ok || !data.ok || !data.reply) {
+      const providerDetails = data.providerStatus
+        ? `Gemini HTTP ${data.providerStatus}${data.providerCode ? " (" + data.providerCode + ")" : ""}: ${data.providerMessage || data.error || "No provider message returned."}`
+        : (data.error || "The coach could not answer.");
+      throw new Error(providerDetails);
+    }
     messages.push({role:"assistant",content:data.reply});
     saveAIChat(messages);
     addCoachBubble("assistant", data.reply);
     document.getElementById("coachConnectionStatus").textContent = "Coach response ready.";
   } catch (e) {
     document.getElementById("coachConnectionStatus").textContent = "Could not get a response: " + e.message;
-    addCoachBubble("assistant", "I couldn't reach the AI service. Your question is still in this chat. Check the API URL and connection settings, then try again.");
+    addCoachBubble("assistant", "The AI service could not complete that request. " + e.message);
   } finally {
     button.disabled = false;
     button.textContent = "Ask coach";
