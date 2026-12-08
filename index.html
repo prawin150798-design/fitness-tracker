@@ -198,10 +198,10 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
   </div>
   <div class="card" style="margin-top:14px">
     <h2>AI Coach API connection</h2>
-    <p class="muted small">Connect the Vercel API endpoint for Gemini. The Gemini API key stays in Vercel environment variables; only the private access code is entered here.</p>
+    <p class="muted small">Connect the Cloudflare Worker that securely calls Gemini. The Gemini API key stays in Cloudflare secrets; only your private access code is entered here.</p>
     <div class="form">
-      <div><label>AI Coach API URL</label><input id="aiCoachUrl" type="url" placeholder="https://your-app.vercel.app/api/coach"></div>
-      <div><label>AI Coach access code</label><input id="aiCoachAccessCode" type="password" autocomplete="off" placeholder="The same private code configured in Vercel"></div>
+      <div><label>AI Coach API URL</label><input id="aiCoachUrl" type="url" placeholder="https://fitness-tracker-ai-coach.prawin150798.workers.dev"></div>
+      <div><label>AI Coach access code</label><input id="aiCoachAccessCode" type="password" autocomplete="off" placeholder="The same private code configured in Cloudflare"></div>
       <div class="actions"><button class="btn" onclick="saveSettings()">Save AI settings</button><button class="btn secondary" onclick="testAICoachConnection()">Test AI connection</button></div>
       <div id="aiCoachConnectionResult" class="small muted"></div>
     </div>
@@ -358,7 +358,7 @@ function loadState(){
   try{return {...blank,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return blank}
 }
 function saveState(){localStorage.setItem(KEY,JSON.stringify(state))}
-function loadSettings(){try{return {...{sheetUrl:DEFAULT_URL,aiCoachUrl:"",aiCoachAccessCode:""},...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch(e){return {sheetUrl:DEFAULT_URL,aiCoachUrl:"",aiCoachAccessCode:""}}}
+function loadSettings(){try{return {...{sheetUrl:DEFAULT_URL,aiCoachUrl:"https://fitness-tracker-ai-coach.prawin150798.workers.dev",aiCoachAccessCode:""},...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch(e){return {sheetUrl:DEFAULT_URL,aiCoachUrl:"https://fitness-tracker-ai-coach.prawin150798.workers.dev",aiCoachAccessCode:""}}}
 function today(){return new Date().toISOString().slice(0,10)}
 function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function num(v){const n=Number(v);return Number.isFinite(n)?n:null}
