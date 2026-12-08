@@ -62,7 +62,7 @@ function renderAICoach() {
   } else {
     messages.forEach(m => addCoachBubble(m.role, m.content));
   }
-  const configured = Boolean(settings.aiCoachUrl || location.hostname === "localhost" || location.hostname.endsWith(".vercel.app"));
+  const configured = Boolean((settings.aiCoachUrl || "").trim());
   document.getElementById("coachConnectionStatus").textContent = configured
     ? "Coach endpoint: " + (settings.aiCoachUrl || "/api/coach")
     : "Add your deployed AI Coach API URL in Settings to enable responses.";
@@ -101,7 +101,8 @@ function buildAIContext() {
 }
 async function testAICoachConnection() {
   const box = document.getElementById("aiCoachConnectionResult");
-  const url = (document.getElementById("aiCoachUrl").value || "").trim() || "/api/coach";
+  const url = (document.getElementById("aiCoachUrl").value || "").trim();
+  if (!url) { box.textContent = "Enter the deployed AI Coach API URL first."; return; }
   box.textContent = "Checking…";
   try {
     const r = await fetch(url, {
@@ -129,8 +130,9 @@ async function sendAICoachMessage() {
     document.getElementById("coachConnectionStatus").textContent = "Please keep each question under 1,500 characters.";
     return;
   }
-  const url = (settings.aiCoachUrl || "").trim() || "/api/coach";
+  const url = (settings.aiCoachUrl || "").trim();
   const accessCode = (settings.aiCoachAccessCode || "").trim();
+  if (!url) { document.getElementById("coachConnectionStatus").textContent = "Add your deployed AI Coach API URL in Settings first."; return; }
   const messages = getAIChat();
   messages.push({role:"user",content:prompt});
   saveAIChat(messages);
