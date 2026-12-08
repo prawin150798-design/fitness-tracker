@@ -88,7 +88,7 @@ module.exports = async function handler(req, res) {
         body:JSON.stringify({
           systemInstruction:{parts:[{text:systemInstruction}]},
           contents:[...transcript,{role:"user",parts:[{text:prompt}]}],
-          generationConfig:{temperature:0.55,maxOutputTokens:1000}
+          generationConfig:{thinkingConfig:{thinkingLevel:"LOW"},maxOutputTokens:1000}
         })
       }
     );
