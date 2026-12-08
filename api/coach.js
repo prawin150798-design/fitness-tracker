@@ -1,5 +1,5 @@
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-const MAX_BODY_BYTES = 24000;
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const MAX_BODY_BYTES = 32000;
 const MAX_CONTEXT_CHARS = 16000;
 
 function send(res, status, payload) {
