@@ -12,17 +12,6 @@ function loadAICoachProfile() {
   try { return {...DEFAULT_AI_PROFILE, ...JSON.parse(localStorage.getItem(AI_PROFILE_KEY) || "{}")}; }
   catch (_) { return {...DEFAULT_AI_PROFILE}; }
 }
-function saveAICoachProfile() {
-  const profile = {
-    goal: document.getElementById("coachGoal").value,
-    experience: document.getElementById("coachExperience").value,
-    equipment: document.getElementById("coachEquipment").value.trim().slice(0,500),
-    daysPerWeek: document.getElementById("coachDays").value
-  };
-  localStorage.setItem(AI_PROFILE_KEY, JSON.stringify(profile));
-  document.getElementById("coachProfileStatus").textContent = "Coaching profile saved on this device.";
-  return profile;
-}
 function hydrateAICoachProfile() {
   const p = loadAICoachProfile();
   document.getElementById("coachGoal").value = p.goal;
@@ -117,7 +106,7 @@ async function testAICoachConnection() {
   try {
     const r = await fetch(url, {
       method:"POST",
-      headers:{"Content-Type":"application/json", ...(aiCoachAccessCode.value.trim() ? {"Authorization":"Bearer "+aiCoachAccessCode.value.trim()} : {})},
+      headers:{"Content-Type":"application/json", ...(document.getElementById("aiCoachAccessCode").value.trim() ? {"Authorization":"Bearer "+document.getElementById("aiCoachAccessCode").value.trim()} : {})},
       body:JSON.stringify({action:"health"})
     });
     const d = await r.json();
