@@ -197,10 +197,10 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
     <div id="settingsResult" style="margin-top:10px"></div>
   </div>
   <div class="card" style="margin-top:14px">
-    <h2>AI Coach connection</h2>
-    <p class="muted small">Use a separate Google Apps Script web app for Gemini. Keep the Gemini API key and access code in Apps Script Script Properties, not in this page.</p>
+    <h2>AI Coach API connection</h2>
+    <p class="muted small">Connect the Vercel API endpoint for Gemini. The Gemini API key stays in Vercel environment variables; only the private access code is entered here.</p>
     <div class="form">
-      <div><label>AI Coach Web App URL</label><input id="aiCoachUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <div><label>AI Coach API URL</label><input id="aiCoachUrl" type="url" placeholder="https://your-app.vercel.app/api/coach"></div>
       <div><label>AI Coach access code</label><input id="aiCoachAccessCode" type="password" autocomplete="off" placeholder="The same private code configured in Apps Script"></div>
       <div class="actions"><button class="btn" onclick="saveSettings()">Save AI settings</button><button class="btn secondary" onclick="testAICoachConnection()">Test AI connection</button></div>
       <div id="aiCoachConnectionResult" class="small muted"></div>
