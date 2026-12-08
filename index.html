@@ -37,6 +37,18 @@ canvas{width:100%;height:210px;display:block}.chartbox{height:235px}
 footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;padding:0 16px;text-align:center}
 .empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.coach-layout{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.5fr);gap:14px;align-items:start}
+.coach-messages{height:430px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:13px}
+.coach-bubble{max-width:88%;padding:11px 13px;border-radius:14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.coach-bubble.user{align-self:flex-end;background:#dbeafe;color:#1e3a8a;border-bottom-right-radius:4px}
+.coach-bubble.assistant{align-self:flex-start;background:#fff;border:1px solid var(--line);color:var(--text);border-bottom-left-radius:4px}
+.coach-bubble .who{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.65;margin-bottom:4px}
+.coach-prompts{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.coach-prompts button{font-size:12px;padding:8px 10px}
+.coach-compose{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px;align-items:end}
+.coach-compose textarea{min-height:48px;max-height:130px}
+.coach-status{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:760px){.coach-layout{grid-template-columns:1fr}.coach-messages{height:52vh;min-height:300px}.coach-bubble{max-width:96%}.coach-compose{grid-template-columns:1fr}.coach-compose button{width:100%}}
 #restFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;min-width:56px;height:56px;border-radius:28px;background:#111827;color:#fff;font-size:22px;padding:0 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;gap:8px}
 #restFab.running{background:var(--accent)}#restFab.done{background:#15803d;animation:fabpulse 1s infinite}
 #fabTime{font-size:16px;font-variant-numeric:tabular-nums}
@@ -185,13 +197,69 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
     <div id="settingsResult" style="margin-top:10px"></div>
   </div>
   <div class="card" style="margin-top:14px">
+    <h2>AI Coach API connection</h2>
+    <p class="muted small">Connect the Vercel API endpoint for Gemini. The Gemini API key stays in Vercel environment variables; only the private access code is entered here.</p>
+    <div class="form">
+      <div><label>AI Coach API URL</label><input id="aiCoachUrl" type="url" placeholder="https://your-app.vercel.app/api/coach"></div>
+      <div><label>AI Coach access code</label><input id="aiCoachAccessCode" type="password" autocomplete="off" placeholder="The same private code configured in Vercel"></div>
+      <div class="actions"><button class="btn" onclick="saveSettings()">Save AI settings</button><button class="btn secondary" onclick="testAICoachConnection()">Test AI connection</button></div>
+      <div id="aiCoachConnectionResult" class="small muted"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
     <h2>Local data</h2>
     <p class="muted small">Local storage is used as the offline cache. Clearing it does not delete Google Sheets data.</p>
     <div class="actions"><button class="btn danger" onclick="clearLocal()">Clear local cache</button><button class="btn secondary" onclick="exportJSON()">Export backup</button></div>
   </div>
 </section>
+
+<section id="coach">
+  <div class="section-head">
+    <div><h1>AI Coach</h1><div class="muted">A coach that uses your logged training and lifestyle data to make its advice relevant.</div></div>
+    <button class="btn secondary" onclick="clearAICoachChat()">Clear chat</button>
+  </div>
+  <div class="notice">AI guidance is educational, not medical advice. Estimates and missing data will be labelled; the coach should never invent your workout history.</div>
+  <div class="coach-layout" style="margin-top:14px">
+    <div class="card">
+      <h2>Your coaching profile</h2>
+      <p class="muted small">These preferences help the coach tailor suggestions. You can change them any time.</p>
+      <div class="form">
+        <div><label>Main goal</label><select id="coachGoal"><option value="Build muscle and strength">Build muscle and strength</option><option value="Lose body fat">Lose body fat</option><option value="Improve general fitness">Improve general fitness</option><option value="Build endurance">Build endurance</option><option value="Maintain fitness">Maintain fitness</option></select></div>
+        <div><label>Training experience</label><select id="coachExperience"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+        <div><label>Available equipment</label><textarea id="coachEquipment" placeholder="e.g. dumbbells, resistance bands, bench, bodyweight"></textarea></div>
+        <div><label>Training days per week</label><select id="coachDays"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+        <button class="btn" onclick="saveAICoachProfile()">Save coaching profile</button>
+        <div id="coachProfileStatus" class="small muted"></div>
+      </div>
+      <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
+      <h3>What the coach can use</h3>
+      <ul class="small muted">
+        <li>Recent workouts, sets, reps, weights and RIR</li>
+        <li>Bodyweight and measurements</li>
+        <li>Sleep, steps, water, mood and energy logs</li>
+        <li>Food entries and your coaching preferences</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Ask your coach</h2>
+      <div class="coach-status" id="coachConnectionStatus">Configure the AI Coach endpoint in Settings to get started.</div>
+      <div id="coachMessages" class="coach-messages" aria-live="polite"></div>
+      <div class="coach-prompts">
+        <button class="btn secondary" type="button" onclick="askAICoachQuick('Review my recent training and tell me the three most useful improvements.')">Review my progress</button>
+        <button class="btn secondary" type="button" onclick="askAICoachQuick('What should I focus on in my next workout? Use my logged history.')">Plan my next workout</button>
+        <button class="btn secondary" type="button" onclick="askAICoachQuick('Review my sleep, activity and training consistency. What recovery habit should I improve first?')">Recovery check</button>
+        <button class="btn secondary" type="button" onclick="askAICoachQuick('Look at my food logs and suggest practical ways to improve protein consistency. Do not guess missing nutrition values.')">Nutrition check</button>
+      </div>
+      <form class="coach-compose" onsubmit="event.preventDefault();sendAICoachMessage()">
+        <textarea id="coachPrompt" placeholder="Ask about your workout, progress, recovery or nutrition…" maxlength="1500"></textarea>
+        <button class="btn" id="coachSendButton">Ask coach</button>
+      </form>
+      <div class="coach-status">Your recent chat is stored in this browser only. Your selected tracker context is sent to the configured AI endpoint when you ask a question.</div>
+    </div>
+  </div>
+</section>
 </main>
-<footer>Fitness Tracker v4 · Google Sheets is the long-term database; this browser keeps an offline cache.</footer>
+<footer>Fitness Tracker · AI Coach preview · Google Sheets and local storage remain available.</footer>
 
 <button id="restFab" type="button" aria-label="Rest timer" onclick="toggleRestPanel(event)"><span id="fabIcon">⏱</span><span id="fabTime"></span></button>
 <div id="restPanel" onclick="event.stopPropagation()">
@@ -290,7 +358,7 @@ function loadState(){
   try{return {...blank,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return blank}
 }
 function saveState(){localStorage.setItem(KEY,JSON.stringify(state))}
-function loadSettings(){try{return {...{sheetUrl:DEFAULT_URL},...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch(e){return {sheetUrl:DEFAULT_URL}}}
+function loadSettings(){try{return {...{sheetUrl:DEFAULT_URL,aiCoachUrl:"",aiCoachAccessCode:""},...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch(e){return {sheetUrl:DEFAULT_URL,aiCoachUrl:"",aiCoachAccessCode:""}}}
 function today(){return new Date().toISOString().slice(0,10)}
 function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function num(v){const n=Number(v);return Number.isFinite(n)?n:null}
@@ -379,7 +447,7 @@ function toggleRestPanel(e){
 document.addEventListener("click",()=>document.getElementById("restPanel").classList.remove("open"));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tickRest()});
 
-const tabs=[["dashboard","Dashboard"],["workout","Workout"],["body","Body"],["habits","Habits"],["food","Food"],["history","History"],["settings","Settings"]];
+const tabs=[["dashboard","Dashboard"],["workout","Workout"],["body","Body"],["habits","Habits"],["food","Food"],["history","History"],["coach","AI Coach"],["settings","Settings"]];
 document.getElementById("nav").innerHTML=tabs.map(([id,label])=>`<button class="tab ${id==="dashboard"?"active":""}" data-tab="${id}">${label}</button>`).join("");
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(id){
@@ -391,6 +459,7 @@ function showTab(id){
   if(id==="habits")renderHabits();
   if(id==="food")renderFood();
   if(id==="history")renderHistory();
+  if(id==="coach")renderAICoach();
 }
 
 function apiUrl(action){return settings.sheetUrl+"?action="+encodeURIComponent(action)}
@@ -837,9 +906,9 @@ function renderHistory(){
   const rows=[...state.workouts].sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.set)-Number(a.set)).slice(0,25);
   historyTable.innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Day</th><th>Exercise</th><th>Set</th><th>Weight</th><th>Reps</th><th>RIR</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.day)}</td><td>${esc(x.exercise)}</td><td>${x.set??"—"}</td><td>${x.weight??"—"}</td><td>${x.reps??"—"}</td><td>${x.rir??"—"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No workouts yet.</div>';
 }
-function renderSettings(){sheetUrl.value=settings.sheetUrl}
+function renderSettings(){sheetUrl.value=settings.sheetUrl;aiCoachUrl.value=settings.aiCoachUrl||"";aiCoachAccessCode.value=settings.aiCoachAccessCode||""}
 function renderAll(){renderDashboard();renderBody();renderHabits();renderFood();renderHistory();renderSettings()}
-function saveSettings(){settings.sheetUrl=sheetUrl.value.trim()||DEFAULT_URL;localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));document.getElementById("settingsResult").innerHTML='<div class="notice success">Settings saved.</div>'}
+function saveSettings(){settings.sheetUrl=sheetUrl.value.trim()||DEFAULT_URL;settings.aiCoachUrl=document.getElementById("aiCoachUrl").value.trim();settings.aiCoachAccessCode=document.getElementById("aiCoachAccessCode").value.trim();localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));document.getElementById("settingsResult").innerHTML='<div class="notice success">Settings saved.</div>';const aiResult=document.getElementById("aiCoachConnectionResult");if(aiResult)aiResult.textContent="AI Coach settings saved on this device.";}
 function exportJSON(){
   const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),state},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fitness-tracker-backup.json";a.click();URL.revokeObjectURL(a.href);
@@ -859,5 +928,6 @@ window.addEventListener("offline",()=>setStatus("Offline",""));
 if(navigator.onLine)setTimeout(syncAll,600);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+<script src="ai-coach.js"></script>
 </body>
 </html>
