@@ -71,9 +71,9 @@ function buildAIContext() {
   const recent = (arr, n) => [...(Array.isArray(arr) ? arr : [])]
     .sort((a,b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0,n);
   const profile = loadAICoachProfile();
-  const workouts = recent(state.workouts, 60).map(x => ({
+  const workouts = recent(state.workouts, 35).map(x => ({
     date:x.date, day:x.day, exercise:x.exercise, set:x.set,
-    weight:x.weight, reps:x.reps, rir:x.rir, notes:x.notes
+    weight:x.weight, reps:x.reps, rir:x.rir, notes:typeof x.notes === "string" ? x.notes.slice(0,120) : ""
   }));
   const habits = recent(state.habits, 21).map(x => ({
     date:x.date, steps:x.steps, sleep:x.sleep, water:x.water,
@@ -81,11 +81,11 @@ function buildAIContext() {
   }));
   const weights = recent(state.weights, 20);
   const measurements = recent(state.measurements, 12);
-  const food = recent(state.food, 15);
+  const food = recent(state.food, 10);
   return {
     today: today(),
     profile,
-    currentPlan: PLAN,
+    todayPlan: PLAN[new Date().toLocaleDateString("en-US", {weekday:"long"})],
     workouts,
     habits,
     bodyweight: weights,
