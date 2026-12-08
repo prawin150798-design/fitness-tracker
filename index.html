@@ -908,7 +908,7 @@ function renderHistory(){
 }
 function renderSettings(){sheetUrl.value=settings.sheetUrl;aiCoachUrl.value=settings.aiCoachUrl||"";aiCoachAccessCode.value=settings.aiCoachAccessCode||""}
 function renderAll(){renderDashboard();renderBody();renderHabits();renderFood();renderHistory();renderSettings()}
-function saveSettings(){settings.sheetUrl=sheetUrl.value.trim()||DEFAULT_URL;settings.aiCoachUrl=aiCoachUrl.value.trim();settings.aiCoachAccessCode=aiCoachAccessCode.value.trim();localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));document.getElementById("settingsResult").innerHTML='<div class="notice success">Settings saved.</div>';const aiResult=document.getElementById("aiCoachConnectionResult");if(aiResult)aiResult.textContent="AI Coach settings saved on this device.";}
+function saveSettings(){settings.sheetUrl=sheetUrl.value.trim()||DEFAULT_URL;settings.aiCoachUrl=document.getElementById("aiCoachUrl").value.trim();settings.aiCoachAccessCode=document.getElementById("aiCoachAccessCode").value.trim();localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));document.getElementById("settingsResult").innerHTML='<div class="notice success">Settings saved.</div>';const aiResult=document.getElementById("aiCoachConnectionResult");if(aiResult)aiResult.textContent="AI Coach settings saved on this device.";}
 function exportJSON(){
   const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),state},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fitness-tracker-backup.json";a.click();URL.revokeObjectURL(a.href);
