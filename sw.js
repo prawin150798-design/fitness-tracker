@@ -1,8 +1,9 @@
-const CACHE = "fitness-tracker-v7";
+const CACHE = "fitness-tracker-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./ai-coach.js",
   "./icon-192.png",
   "./icon-512.png"
 ];
