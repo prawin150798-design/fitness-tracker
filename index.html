@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111827">
-<meta name="description" content="Personal fitness tracker with Google Sheets sync, adaptive workouts, body metrics, habits and food tracking.">
+<meta name="description" content="Personal workout tracker with Google Sheets sync, workout history and body transformation metrics.">
 <link rel="manifest" href="manifest.json">
 <title>Fitness Tracker</title>
 <style>
@@ -35,7 +35,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 7px;b
 .setrow{display:grid;grid-template-columns:34px 1fr 1fr 1fr 36px 36px;gap:7px;align-items:center;margin-bottom:7px}.setno{font-size:12px;color:var(--muted);font-weight:700}.setrow input{padding:8px}.setrow .btn{padding:8px 0;width:100%}
 canvas{width:100%;height:210px;display:block}.chartbox{height:235px}
 footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;padding:0 16px;text-align:center}
-.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.archived-section{display:none!important}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #restFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;min-width:56px;height:56px;border-radius:28px;background:#111827;color:#fff;font-size:22px;padding:0 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;gap:8px}
 #restFab.running{background:var(--accent)}#restFab.done{background:#15803d;animation:fabpulse 1s infinite}
@@ -54,7 +54,7 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
 <body>
 <header>
   <div class="head">
-    <div><div class="brand">Fitness Tracker</div><div class="sub">Adaptive training · body composition · habits</div></div>
+    <div><div class="brand">Fitness Tracker</div><div class="sub">Workout schedule · consistency · body transformation</div></div>
     <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Local</span></div>
   </div>
   <div class="wrap" style="padding-top:0;padding-bottom:10px">
@@ -64,7 +64,7 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
 
 <main class="wrap">
 <section id="dashboard" class="active">
-  <div class="section-head"><div><h1>Dashboard</h1><div class="muted">Track the signals that matter most: weight, waist, consistency and performance.</div></div><button class="btn" onclick="syncAll()">Sync Sheets</button></div>
+  <div class="section-head"><div><h1>Dashboard</h1><div class="muted">Your workouts, consistency and body transformation in one place.</div></div><button class="btn" onclick="syncAll()">Sync Sheets</button></div>
   <div id="dashboardNotice"></div>
   <div class="grid g4" id="kpis"></div>
   <div class="grid g2" style="margin-top:14px">
@@ -73,7 +73,6 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h2>Today's plan</h2><div id="todayPlan"></div></div>
-    <div class="card"><h2>Recovery</h2><div id="recovery"></div></div>
   </div>
 </section>
 
@@ -123,7 +122,7 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
   <div class="card" style="margin-top:14px"><h2>Recent body data</h2><div id="bodyTable"></div></div>
 </section>
 
-<section id="habits">
+<section id="habits" class="archived-section">
   <div class="section-head"><div><h1>Habits</h1><div class="muted">Keep recovery and daily movement visible without turning it into a complicated system.</div></div></div>
   <div class="card">
     <form class="form" onsubmit="event.preventDefault();saveHabitForm()">
@@ -144,7 +143,7 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
   <div class="card" style="margin-top:14px"><h2>Recent habits</h2><div id="habitTable"></div></div>
 </section>
 
-<section id="food">
+<section id="food" class="archived-section">
   <div class="section-head"><div><h1>Food</h1><div class="muted">Simple logging for protein and calorie awareness.</div></div></div>
   <div class="card">
     <form class="form" onsubmit="event.preventDefault();saveFoodForm()">
@@ -166,11 +165,11 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
 </section>
 
 <section id="history">
-  <div class="section-head"><div><h1>History</h1><div class="muted">Everything currently stored on this device and synced from Sheets.</div></div><div class="actions"><button class="btn secondary" onclick="exportJSON()">Export JSON</button><button class="btn secondary" onclick="importJSON()">Import JSON</button></div></div>
+  <div class="section-head"><div><h1>History</h1><div class="muted">Your workout history and body transformation records.</div></div><div class="actions"><button class="btn secondary" onclick="exportJSON()">Export JSON</button><button class="btn secondary" onclick="importJSON()">Import JSON</button></div></div>
   <div class="grid g3">
     <div class="card"><div class="muted small">Workout rows</div><div class="big" id="countWorkouts">0</div></div>
     <div class="card"><div class="muted small">Weight entries</div><div class="big" id="countWeights">0</div></div>
-    <div class="card"><div class="muted small">Habit entries</div><div class="big" id="countHabits">0</div></div>
+    <div class="card" style="display:none"><div class="muted small">Habit entries</div><div class="big" id="countHabits">0</div></div>
   </div>
   <div class="card" style="margin-top:14px"><h2>Recent workouts</h2><div id="historyTable"></div></div>
 </section>
@@ -379,7 +378,7 @@ function toggleRestPanel(e){
 document.addEventListener("click",()=>document.getElementById("restPanel").classList.remove("open"));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tickRest()});
 
-const tabs=[["dashboard","Dashboard"],["workout","Workout"],["body","Body"],["habits","Habits"],["food","Food"],["history","History"],["settings","Settings"]];
+const tabs=[["dashboard","Dashboard"],["workout","Workout"],["body","Body"],["history","History"],["settings","Settings"]];
 document.getElementById("nav").innerHTML=tabs.map(([id,label])=>`<button class="tab ${id==="dashboard"?"active":""}" data-tab="${id}">${label}</button>`).join("");
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(id){
@@ -476,8 +475,7 @@ function renderDashboard(){
   document.getElementById("kpis").innerHTML=[
     ["Weight",lastW?.weight!=null?lastW.weight.toFixed(1)+" kg":"—",wTrend==null?"":`${wTrend>0?"+":""}${wTrend.toFixed(1)} kg`],
     ["Waist",lastM?.waist!=null?lastM.waist.toFixed(1)+" in":"—",waistTrend==null?"":`${waistTrend>0?"+":""}${waistTrend.toFixed(1)} in`],
-    ["Workout rows",state.workouts.length,""],
-    ["Recent sleep",recentSleep(),"h avg"]
+    ["Workout rows",state.workouts.length,""]
   ].map(x=>`<div class="card kpi"><div class="label">${x[0]}</div><div class="value big">${x[1]}</div><div class="delta muted">${x[2]}</div></div>`).join("");
   drawLine("weightChart",w.map(x=>[x.date,x.weight]).filter(x=>x[1]!=null),"kg");
   drawLine("waistChart",m.map(x=>[x.date,x.waist]).filter(x=>x[1]!=null),"in");
@@ -485,7 +483,7 @@ function renderDashboard(){
   const p=PLAN[day];
   document.getElementById("todayPlan").innerHTML=p.exercises.length?`<div class="pill">${p.focus}</div><ul>${p.exercises.map(x=>`<li>${esc(x[0])} — ${x[3]}×${x[4]}</li>`).join("")}</ul>`:`<div class="notice">${p.focus}. Keep activity easy today.</div>`;
   const rec=recoveryScore();
-  document.getElementById("recovery").innerHTML=`<div class="big">${rec}/100</div><div class="muted">${rec>=80?"Good to train normally":rec>=60?"Train, but keep effort controlled":"Prioritize recovery and an easy session"}</div><div style="margin-top:10px" class="small">Based on recent sleep, recent workout frequency and today's habit data.</div>`;
+  // Recovery score is retained for possible future workout-only recovery features.
 }
 function recentSleep(){
   const a=state.habits.filter(x=>num(x.sleep)!=null).slice(-7).map(x=>num(x.sleep));
