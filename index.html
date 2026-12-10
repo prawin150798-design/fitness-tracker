@@ -48,6 +48,69 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
 #restProg{height:5px;background:#eef2f7;border-radius:4px;margin:8px 0 10px;overflow:hidden}
 #restFill{height:100%;width:0;background:var(--accent);transition:width .25s linear}
 .restbtns{display:flex;gap:8px}.restbtns button{flex:1;background:#eef2f7;color:var(--text);padding:9px 6px}
+
+/* ---------- Full-screen exercise studio ---------- */
+.demo-overlay{position:fixed;inset:0;z-index:1000;display:none;overflow:auto;background:radial-gradient(ellipse at 50% 18%,#24364b 0%,#101923 48%,#080d14 100%);color:#f8fafc;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.demo-overlay.open{display:block;animation:studioIn .32s ease both}
+@keyframes studioIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+.demo-shell{width:min(980px,100%);min-height:100%;margin:auto;padding:18px 18px 34px;display:flex;flex-direction:column;gap:16px}
+.demo-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.demo-back{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.demo-kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9fb4ca;font-weight:800}
+.demo-title{font-size:clamp(25px,5vw,42px);line-height:1.05;margin:5px 0 0;color:#fff}
+.demo-subtitle{color:#b9c8d8;font-size:13px;line-height:1.5}
+.demo-stage{position:relative;min-height:330px;height:min(47vh,480px);border:1px solid rgba(173,205,235,.18);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,rgba(49,91,128,.42),rgba(11,20,31,.2) 54%,rgba(4,9,15,.55));display:grid;place-items:center;perspective:900px}
+.demo-stage:before{content:"";position:absolute;width:72%;height:22%;bottom:10%;border-radius:50%;background:radial-gradient(ellipse,rgba(55,153,222,.3),rgba(28,73,111,.08) 55%,transparent 72%);filter:blur(12px)}
+.demo-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(148,190,222,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,190,222,.07) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent);transform:rotateX(62deg) scale(1.5) translateY(20%)}
+.demo-model{position:relative;width:min(310px,72vw);height:94%;overflow:visible;filter:drop-shadow(0 18px 24px rgba(0,0,0,.4));animation:modelFloat 3.8s ease-in-out infinite;transform-style:preserve-3d}
+@keyframes modelFloat{0%,100%{transform:translateY(3px) rotateY(-7deg)}50%{transform:translateY(-5px) rotateY(7deg)}}
+.demo-model .limb{fill:none;stroke:url(#bodyMetal);stroke-width:19;stroke-linecap:round;stroke-linejoin:round}
+.demo-model .joint{fill:#b9d4e9;stroke:#355875;stroke-width:3}
+.demo-model .torso{fill:url(#torsoMetal);stroke:#9ec8e8;stroke-width:2}
+.demo-model .head{fill:url(#bodyMetal);stroke:#b6d4eb;stroke-width:2}
+.demo-model .muscle{fill:none;stroke:#47c5ff;stroke-width:24;stroke-linecap:round;opacity:.8;filter:url(#glow)}
+.demo-model .weight{fill:#25394d;stroke:#b9d8ef;stroke-width:3}
+.demo-model .moving-arm,.demo-model .moving-leg,.demo-model .weight-group{transform-box:fill-box;transform-origin:top center}
+.demo-stage.motion-row .moving-arm{animation:rowArm 2.8s ease-in-out infinite}
+.demo-stage.motion-row .weight-group{animation:rowWeight 2.8s ease-in-out infinite}
+.demo-stage.motion-squat .moving-leg{animation:squatLeg 2.8s ease-in-out infinite}
+.demo-stage.motion-squat .torso-group{animation:squatTorso 2.8s ease-in-out infinite;transform-origin:50% 55%}
+.demo-stage.motion-press .moving-arm{animation:pressArm 2.8s ease-in-out infinite}
+.demo-stage.motion-hinge .torso-group{animation:hingeTorso 2.8s ease-in-out infinite;transform-origin:50% 58%}
+.demo-stage.motion-curl .moving-arm{animation:curlArm 2.2s ease-in-out infinite;transform-origin:50% 12%}
+.demo-stage.motion-raise .moving-arm{animation:raiseArm 2.8s ease-in-out infinite;transform-origin:50% 12%}
+.demo-stage.motion-push .torso-group{animation:pushTorso 2.8s ease-in-out infinite;transform-origin:50% 72%}
+.demo-stage.motion-core .torso-group{animation:coreTorso 3s ease-in-out infinite;transform-origin:50% 65%}
+.demo-stage.motion-carry .weight-group{animation:carryWeight 1.8s ease-in-out infinite}
+@keyframes rowArm{0%,100%{transform:rotate(20deg) translateY(4px)}50%{transform:rotate(-24deg) translateY(-7px)}}
+@keyframes rowWeight{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes squatLeg{0%,100%{transform:rotate(0)}50%{transform:rotate(25deg) translateY(12px)}}
+@keyframes squatTorso{0%,100%{transform:rotate(0)}50%{transform:rotate(15deg) translateY(14px)}}
+@keyframes pressArm{0%,100%{transform:rotate(35deg)}50%{transform:rotate(-65deg)}}
+@keyframes hingeTorso{0%,100%{transform:rotate(0)}50%{transform:rotate(35deg) translateY(8px)}}
+@keyframes curlArm{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-62deg)}}
+@keyframes raiseArm{0%,100%{transform:rotate(65deg)}50%{transform:rotate(-25deg)}}
+@keyframes pushTorso{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(17px) scaleY(.92)}}
+@keyframes coreTorso{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes carryWeight{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.demo-stage.motion-static .moving-arm{animation:raiseArm 3s ease-in-out infinite}
+.demo-stage-label{position:absolute;left:16px;bottom:14px;color:#c7d8e8;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.demo-stage-label:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#42d4a5;margin-right:8px;box-shadow:0 0 12px #42d4a5}
+.demo-info{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.demo-panel{border:1px solid rgba(173,205,235,.16);border-radius:18px;padding:16px;background:rgba(255,255,255,.055)}
+.demo-panel h3{color:#fff;margin-bottom:8px}
+.demo-panel p{color:#b9c8d8;font-size:13px;line-height:1.6;margin:0}
+.demo-cues{display:grid;gap:9px}
+.demo-cue{display:flex;gap:10px;align-items:flex-start;color:#d9e5ef;font-size:12px;line-height:1.5}
+.demo-cue b{display:grid;place-items:center;flex:0 0 23px;height:23px;border-radius:8px;background:rgba(65,174,231,.18);color:#7dd3fc}
+.demo-controls{margin-top:2px}
+.demo-controls .exercise{background:#fff;color:var(--text);border-color:rgba(255,255,255,.15)}
+.demo-controls .exercise .demo-open{display:none}
+.demo-controls .exercise .pill{max-width:45%;text-align:right}
+.demo-close-hint{color:#8297aa;text-align:center;font-size:11px}
+@media(max-width:650px){.demo-shell{padding:12px 12px 28px}.demo-stage{height:40vh;min-height:270px}.demo-info{grid-template-columns:1fr}.demo-model{width:260px}.demo-controls .exercise-top{display:block}.demo-controls .exercise .pill{display:inline-block;max-width:100%;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.demo-overlay.open,.demo-model,.demo-stage [class*="moving"],.demo-stage .torso-group{animation:none!important}}
+
 @media(max-width:760px){.g2,.g3,.g4,.row,.row3{grid-template-columns:1fr}.head{align-items:flex-start}.setrow{grid-template-columns:28px 1fr 1fr 1fr 34px 34px;gap:5px}.wrap{padding:12px}.card{padding:13px}}
 </style>
 </head>
@@ -191,6 +254,56 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
 </section>
 </main>
 <footer>Fitness Tracker v4 · Google Sheets is the long-term database; this browser keeps an offline cache.</footer>
+
+
+<div id="exerciseDemo" class="demo-overlay" role="dialog" aria-modal="true" aria-label="Exercise demonstration">
+  <div class="demo-shell">
+    <div class="demo-top">
+      <button class="demo-back" type="button" onclick="closeExerciseDemo()">← Back to workout</button>
+      <span class="demo-kicker">Movement studio · 3D motion</span>
+    </div>
+    <div>
+      <div id="demoMuscle" class="demo-kicker">MOVEMENT</div>
+      <h1 id="demoTitle" class="demo-title">Exercise</h1>
+      <div id="demoSubtitle" class="demo-subtitle"></div>
+    </div>
+    <div id="demoStage" class="demo-stage motion-static">
+      <div class="demo-grid"></div>
+      <svg class="demo-model" viewBox="0 0 300 390" role="img" aria-label="Animated 3D-style exercise figure">
+        <defs>
+          <linearGradient id="bodyMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f5ff"/><stop offset=".45" stop-color="#8eb8d8"/><stop offset="1" stop-color="#416887"/></linearGradient>
+          <linearGradient id="torsoMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8dcf5"/><stop offset=".5" stop-color="#527fa2"/><stop offset="1" stop-color="#24445f"/></linearGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="150" cy="365" rx="78" ry="12" fill="#3f9ed5" opacity=".18"/>
+        <g class="torso-group">
+          <circle class="head" cx="151" cy="47" r="24"/>
+          <path class="torso" d="M119 82 Q150 68 181 82 L194 170 Q178 190 150 190 Q122 190 106 170 Z"/>
+          <path class="muscle" d="M126 105 Q150 118 174 105" opacity=".55"/>
+          <path class="limb" d="M119 91 L91 151 L79 205"/>
+          <circle class="joint" cx="91" cy="151" r="9"/>
+          <g class="moving-arm">
+            <path class="limb" d="M181 91 L207 150 L215 202"/>
+            <circle class="joint" cx="207" cy="150" r="9"/>
+            <g class="weight-group"><rect class="weight" x="201" y="198" width="28" height="38" rx="7"/><rect class="weight" x="194" y="207" width="8" height="20" rx="3"/><rect class="weight" x="228" y="207" width="8" height="20" rx="3"/></g>
+          </g>
+          <path class="limb" d="M126 183 L119 264 L108 337"/>
+          <path class="limb" d="M174 183 L183 264 L194 337"/>
+          <circle class="joint" cx="119" cy="264" r="10"/><circle class="joint" cx="183" cy="264" r="10"/>
+          <path class="limb" d="M108 337 L85 347"/><path class="limb" d="M194 337 L218 347"/>
+        </g>
+        <g class="moving-leg"><path class="muscle" d="M184 204 L190 257" opacity=".45"/></g>
+      </svg>
+      <div id="demoStageLabel" class="demo-stage-label">Live movement loop</div>
+    </div>
+    <div class="demo-info">
+      <div class="demo-panel"><h3>How to perform</h3><p id="demoInstructions"></p></div>
+      <div class="demo-panel"><h3>Movement cues</h3><div id="demoCues" class="demo-cues"></div></div>
+    </div>
+    <div class="demo-panel"><h3>Log your sets</h3><div class="demo-subtitle">Your existing set inputs stay connected to workout autosave and Google Sheets.</div><div id="demoControls" class="demo-controls"></div></div>
+    <div class="demo-close-hint">Use Back to workout when you're ready for the next movement.</div>
+  </div>
+</div>
 
 <button id="restFab" type="button" aria-label="Rest timer" onclick="toggleRestPanel(event)"><span id="fabIcon">⏱</span><span id="fabTime"></span></button>
 <div id="restPanel" onclick="event.stopPropagation()">
@@ -748,6 +861,7 @@ function renderWorkoutForm(){
       <div class="exercise-top">
         <div><div class="exercise-name">${esc(e[0])}</div><div class="meta">${esc(e[1])} · target ${e[2]} sets × ${e[3]}–${e[4]} · rest ${rest}s</div></div>
         <span class="pill">${esc(s.note)}</span>
+        <button type="button" class="btn secondary demo-open" onclick="openExerciseDemo(${idx})">3D demo ↗</button>
       </div>
       <div class="sets">${sets}</div>
       <input class="ex-note" data-ex="${idx}" placeholder="Exercise note (optional)" value="${esc(saved?.notes||"")}">
@@ -759,6 +873,56 @@ function renderWorkoutForm(){
   const hasSaved=draftExercisesPayload(draft).length>0;
   setWorkoutAutosaveStatus(hasSaved?"Draft restored · autosave is on":"Autosave is on");
 }
+
+
+let activeDemoCard=null,activeDemoPlaceholder=null;
+function movementProfile(name){
+  const n=name.toLowerCase();
+  if(/row|pullover|renegade/.test(n))return {motion:"row",label:"Pull · squeeze · control",cues:["Brace your trunk before moving the weight.","Drive the elbow or hands through the intended path.","Control the return; do not let the weight drop."]};
+  if(/squat|split squat|lunge/.test(n))return {motion:"squat",label:"Lower · pause · stand",cues:["Keep your whole foot grounded and knees tracking with toes.","Lower only as far as you can control comfortably.","Stand by driving through the floor."]};
+  if(/rdl|hinge|deadlift|hip thrust/.test(n))return {motion:"hinge",label:"Hinge · load · extend",cues:["Send hips back while keeping your spine neutral.","Keep the load close to your body.","Extend hips smoothly; avoid over-arching at the top."]};
+  if(/curl|triceps|extension/.test(n))return {motion:"curl",label:"Flex · pause · lower",cues:["Keep upper arms steady unless the movement requires otherwise.","Move through a comfortable, controlled range.","Lower slowly and avoid swinging."]};
+  if(/press|push-up|pike/.test(n))return {motion:"press",label:"Press · extend · return",cues:["Brace your midsection and keep wrists stacked.","Press smoothly without forcing the joints.","Return under control to the starting position."]};
+  if(/raise|fly/.test(n))return {motion:"raise",label:"Lift · control · lower",cues:["Use a light enough load to avoid momentum.","Lead with elbows and keep shoulders relaxed.","Lower slowly through the same path."]};
+  if(/plank|dead bug|crunch|core/.test(n))return {motion:"core",label:"Brace · breathe · resist",cues:["Brace as if preparing for a gentle bump.","Keep ribs and pelvis stacked.","Breathe steadily without losing position."]};
+  if(/carry|walk/.test(n))return {motion:"carry",label:"Stand tall · walk · stay balanced",cues:["Keep shoulders level and ribs stacked over hips.","Walk with short, controlled steps.","Avoid leaning toward or away from the load."]};
+  return {motion:"static",label:"Controlled repetition",cues:["Set a stable starting position.","Move smoothly through a comfortable range.","Keep the return phase controlled."]};
+}
+function openExerciseDemo(index){
+  const day=document.getElementById("woDay").value;
+  const exercise=PLAN[day]?.exercises[index];
+  const card=[...document.querySelectorAll("#workoutForm .exercise")][index];
+  if(!exercise||!card)return;
+  const profile=movementProfile(exercise[0]);
+  const stage=document.getElementById("demoStage");
+  stage.className="demo-stage motion-"+profile.motion;
+  document.getElementById("demoMuscle").textContent=(exercise[1].split("·")[0]||"MOVEMENT").toUpperCase();
+  document.getElementById("demoTitle").textContent=exercise[0];
+  document.getElementById("demoSubtitle").textContent=exercise[2]+" sets · "+exercise[3]+"–"+exercise[4]+" reps · Rest "+exercise[5]+" sec";
+  document.getElementById("demoInstructions").textContent=exercise[1];
+  document.getElementById("demoStageLabel").textContent=profile.label;
+  document.getElementById("demoCues").innerHTML=profile.cues.map((cue,i)=>'<div class="demo-cue"><b>'+(i+1)+'</b><span>'+esc(cue)+'</span></div>').join("");
+  activeDemoPlaceholder=document.createElement("div");
+  activeDemoPlaceholder.className="demo-card-placeholder";
+  card.replaceWith(activeDemoPlaceholder);
+  activeDemoCard=card;
+  document.getElementById("demoControls").appendChild(card);
+  document.getElementById("exerciseDemo").classList.add("open");
+  document.body.style.overflow="hidden";
+  document.querySelector("#exerciseDemo .demo-back").focus();
+}
+function closeExerciseDemo(){
+  const overlay=document.getElementById("exerciseDemo");
+  if(activeDemoCard&&activeDemoPlaceholder?.parentNode){
+    activeDemoPlaceholder.replaceWith(activeDemoCard);
+  }
+  activeDemoCard=null;activeDemoPlaceholder=null;
+  overlay.classList.remove("open");
+  document.body.style.overflow="";
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&document.getElementById("exerciseDemo")?.classList.contains("open"))closeExerciseDemo();
+});
 
 function saveWorkoutSession(){
   const date=document.getElementById("woDate").value||today();
