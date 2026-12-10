@@ -60,7 +60,6 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
 .demo-title{font-size:clamp(25px,5vw,42px);line-height:1.05;margin:5px 0 0;color:#fff}
 .demo-subtitle{color:#b9c8d8;font-size:13px;line-height:1.5}
 .demo-stage{position:relative;min-height:330px;height:min(47vh,480px);border:1px solid rgba(173,205,235,.18);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,rgba(49,91,128,.42),rgba(11,20,31,.2) 54%,rgba(4,9,15,.55));display:grid;place-items:center;perspective:900px}
-.demo-gif{position:relative;z-index:1;display:block;width:min(100%,520px);height:100%;max-height:100%;object-fit:contain;border-radius:16px;background:rgba(0,0,0,.08)}.demo-stage.gif-active .demo-model{display:none}.demo-stage.gif-active .demo-grid{opacity:.15}.demo-stage.gif-active:before{opacity:.25}
 .demo-stage:before{content:"";position:absolute;width:72%;height:22%;bottom:10%;border-radius:50%;background:radial-gradient(ellipse,rgba(55,153,222,.3),rgba(28,73,111,.08) 55%,transparent 72%);filter:blur(12px)}
 .demo-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(148,190,222,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,190,222,.07) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent);transform:rotateX(62deg) scale(1.5) translateY(20%)}
 .demo-model{position:relative;width:min(310px,72vw);height:94%;overflow:visible;filter:drop-shadow(0 18px 24px rgba(0,0,0,.4));animation:modelFloat 3.8s ease-in-out infinite;transform-style:preserve-3d}
@@ -269,7 +268,6 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
       <div id="demoSubtitle" class="demo-subtitle"></div>
     </div>
     <div id="demoStage" class="demo-stage motion-static">
-      <img id="demoGif" class="demo-gif" alt="Exercise animation" hidden>
       <div class="demo-grid"></div>
       <svg class="demo-model" viewBox="0 0 300 390" role="img" aria-label="Animated 3D-style exercise figure">
         <defs>
@@ -890,22 +888,6 @@ function movementProfile(name){
   if(/carry|walk/.test(n))return {motion:"carry",label:"Stand tall · walk · stay balanced",cues:["Keep shoulders level and ribs stacked over hips.","Walk with short, controlled steps.","Avoid leaning toward or away from the load."]};
   return {motion:"static",label:"Controlled repetition",cues:["Set a stable starting position.","Move smoothly through a comfortable range.","Keep the return phase controlled."]};
 }
-function exerciseGifFor(name){
-  const n=name.toLowerCase();
-  // Publicly accessible GIF endpoints supplied by the user; displayed remotely, not copied into this repository.
-  if(/pike push-up/.test(n))return "https://upload.wikimedia.org/wikipedia/commons/e/e2/Pike_Push_Ups.gif";
-  if(/one-arm db row/.test(n))return "https://www.meridian-fitness.co.uk/wp-content/uploads/2025/03/DumbbellBentOverRow.gif";
-  if(/renegade row/.test(n))return "https://fitnessprogramer.com/wp-content/uploads/2021/01/dumbbell-renegade-row-1.gif";
-  if(/db pullover/.test(n))return "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Pullover.gif";
-  if(/goblet squat/.test(n))return "https://static.exercisedb.dev/media/yn8yg1r.gif";
-  if(/overhead triceps extension/.test(n))return "https://static.exercisedb.dev/media/PdmaD0N.gif";
-  if(/bulgarian split squat/.test(n))return "https://www.kovofitness.com/x-media/cdn/exercise-animations/dumbbellBulgarianSplitSquatWithSupport.gif";
-  if(/single-leg calf raise/.test(n))return "https://www.kovofitness.com/x-media/cdn/exercise-animations/dumbbellStandingSingleLegCalfRaise.gif";
-  if(/suitcase carry/.test(n))return "https://www.kovofitness.com/x-media/cdn/exercise-animations/kettlebellSuitcaseCarry.gif";
-  if(/dead bug/.test(n))return "https://www.kovofitness.com/x-media/cdn/exercise-animations/kettlebellPulloverDeadBug.gif";
-  if(/concentration curl/.test(n))return "https://i.pinimg.com/originals/d3/90/2e/d3902e6cd6774bbc7e33f4f13f0aa544.gif";
-  return "";
-}
 function openExerciseDemo(index){
   const day=document.getElementById("woDay").value;
   const exercise=PLAN[day]?.exercises[index];
@@ -914,14 +896,6 @@ function openExerciseDemo(index){
   const profile=movementProfile(exercise[0]);
   const stage=document.getElementById("demoStage");
   stage.className="demo-stage motion-"+profile.motion;
-  const demoGif=document.getElementById("demoGif");
-  const gifUrl=exerciseGifFor(exercise[0]);
-  demoGif.hidden=true;demoGif.removeAttribute("src");stage.classList.remove("gif-active");
-  if(gifUrl){
-    demoGif.onload=()=>{stage.classList.add("gif-active");demoGif.hidden=false;};
-    demoGif.onerror=()=>{stage.classList.remove("gif-active");demoGif.hidden=true;};
-    demoGif.src=gifUrl;
-  }
   document.getElementById("demoMuscle").textContent=(exercise[1].split("·")[0]||"MOVEMENT").toUpperCase();
   document.getElementById("demoTitle").textContent=exercise[0];
   document.getElementById("demoSubtitle").textContent=exercise[2]+" sets · "+exercise[3]+"–"+exercise[4]+" reps · Rest "+exercise[5]+" sec";
