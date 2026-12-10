@@ -1,4 +1,4 @@
-const CACHE = "fitness-tracker-v8";
+const CACHE = "fitness-tracker-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
