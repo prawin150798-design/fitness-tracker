@@ -229,16 +229,14 @@ const PLAN = {
   },
 
   Tuesday: {
-    focus: "Lower Body + Core (ankle-friendly)",
+    focus: "Lower Body + Core — 3 Round-Based Blocks",
     exercises: [
-      ["Goblet Squat — Both DBs", "quads/glutes · hold both dumbbells (~20 kg) or a loaded backpack at chest, lower 3 sec, pause 2 sec at the bottom", 3, 8, 12, 120],
-      ["Single-leg RDL", "hamstrings/glutes · 10–12 kg, each side, hinge with control, use light support for balance", 3, 8, 10, 90],
-      ["Hip Thrust — DBs on Lap", "glutes · both DBs on your lap, pause 1 sec at the top · progress to single-leg", 3, 10, 15, 90],
-      ["Bulgarian Split Squat (supported split squat if ankle objects)", "quads/glutes · each leg, 10 kg per hand, rear foot on a chair", 3, 8, 10, 90],
-      ["Single-leg Calf Raise — Holding DB", "calves · each side, hold a 10 kg DB, full range, 2-sec pause at the top, slow lower", 3, 12, 20, 45],
-      ["Suitcase Carry", "carry · seconds per side, 12 kg, stay tall without leaning", 3, 60, 90, 60],
-      ["Dead Bug", "core finisher · reps per side, slow and controlled, keep lower back pressed down", 3, 8, 12, 45],
-      ["Side Plank — Top Leg Raise", "obliques/waist · seconds per side, hips stacked, lift the top leg to make it harder", 2, 30, 60, 45]
+      ["Goblet Squat — 3-sec Lower + 2-sec Pause", "BLOCK A · Round 1 movement · quads/glutes · 3 rounds of 8–12 reps. Lower for 3 seconds and pause 2 seconds at the bottom. Go straight into hip thrusts; rest 90 sec after the pair.", 3, 8, 12, 0],
+      ["Hip Thrust — DBs on Lap", "BLOCK A · Round 2 movement · glutes · 3 rounds of 10–15 reps. Place dumbbells securely on your lap. This completes each Block A round; rest 90 sec before repeating.", 3, 10, 15, 90],
+      ["Single-leg RDL", "BLOCK B · Round 1 movement · hamstrings/glutes · 3 rounds of 8 reps per side. Hold a dumbbell, hinge with control and use light support for balance if needed. Go straight into single-leg calf raises.", 3, 8, 8, 0],
+      ["Single-leg Calf Raise — Hold Same DB", "BLOCK B · Round 2 movement · calves · 3 rounds of 12 reps per side. Use the same dumbbell as the RDL; you may raise on the leg you just hinged on. Rest 75 sec after the pair.", 3, 12, 12, 75],
+      ["Suitcase Carry", "BLOCK C · Round 1 movement · core/grip · 2 rounds of 45–60 seconds per side. Stay tall and resist leaning. Move straight into dead bugs.", 2, 45, 60, 0],
+      ["Dead Bug", "BLOCK C · Round 2 movement · core · 2 rounds of 8 reps per side. Move slowly and keep your lower back gently pressed down. Rest 45 sec after each round.", 2, 8, 8, 45]
     ]
   },
 
@@ -729,7 +727,7 @@ function renderWorkoutForm(){
   document.getElementById("workoutForm").innerHTML=p.exercises.map((e,idx)=>{
     const s=suggestion(e[0],e[3],e[4]);
     const saved=draft.exercises?.[e[0]];
-    const rest=e[5]||60;
+    const rest=e[5]??60;
     const sets=Array.from({length:e[2]},(_,i)=>{
       const weight=saved?.weights?.[i] ?? s.weight;
       const reps=saved?.reps?.[i] ?? s.reps;
