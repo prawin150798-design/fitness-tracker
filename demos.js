@@ -46,10 +46,12 @@ const DEMO_CSS=`
 .player{position:relative;aspect-ratio:3/2;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .player img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}.player img.on{opacity:1}
 .player-label{min-height:20px;margin-top:8px;font-weight:700;font-size:13px;text-align:center}
-.muscle-wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.muscle-wrap svg{width:100%;max-width:300px;margin:auto;display:block}
-.mus{fill:#e3e8f0;stroke:#fff;stroke-width:1}.mus.x{fill:#fca5a5}.mus.p{fill:#dc2626;animation:musPulse 1.3s ease-in-out infinite}
-@keyframes musPulse{50%{fill:#f87171}}
-.body-base{fill:#f1f4f9;stroke:#dfe5ee;stroke-width:1}
+.muscle-wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.muscle-wrap svg{width:100%;max-width:360px;margin:auto;display:block}
+.bb{fill:#e4e9f1;stroke:#c3ccda;stroke-width:.8}
+.mus{fill:#d5dce8;stroke:#aeb9ca;stroke-width:.6;stroke-linejoin:round}.mus.x{fill:url(#gx);stroke:#f08a8a}.mus.p{fill:url(#gp);stroke:#7f1d1d;stroke-width:.8;animation:musPulse 1.4s ease-in-out infinite}
+@keyframes musPulse{50%{opacity:.72}}
+.fib{fill:none;stroke:rgba(0,0,0,.14);stroke-width:.6;stroke-linecap:round}
+.vlab{font-size:8px;font-weight:700;letter-spacing:.12em;fill:#8a94a6;text-anchor:middle}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);justify-content:center;margin-top:6px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .cnt-set{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .cnt-set button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text);font-weight:700;font-size:13px}
@@ -63,24 +65,53 @@ const DEMO_CSS=`
 document.head.appendChild(Object.assign(document.createElement("style"),{textContent:DEMO_CSS}));
 
 /* ---------- Muscle map ---------- */
-const MUSCLE_SHAPES={
- front:{shoulders:[["e",30,38,9,8],["e",70,38,9,8]],chest:[["e",42,49,10,8],["e",58,49,10,8]],abdominals:[["r",41,59,18,28,6]],biceps:[["e",21,55,6,12],["e",79,55,6,12]],forearms:[["e",16,81,5,12],["e",84,81,5,12]],abductors:[["e",33,101,4,7],["e",67,101,4,7]],adductors:[["e",50,113,4,12]],quadriceps:[["e",41,124,9,23],["e",59,124,9,23]],calves:[["e",40,172,6,18],["e",60,172,6,18]]},
- back:{traps:[["e",50,38,16,7]],shoulders:[["e",30,40,9,8],["e",70,40,9,8]],lats:[["e",37,61,8,14],["e",63,61,8,14]],"middle back":[["r",43,48,14,16,5]],"lower back":[["r",43,66,14,14,5]],triceps:[["e",21,55,6,12],["e",79,55,6,12]],forearms:[["e",16,81,5,12],["e",84,81,5,12]],glutes:[["e",41,98,10,9],["e",59,98,10,9]],hamstrings:[["e",41,129,9,21],["e",59,129,9,21]],calves:[["e",40,172,6,18],["e",60,172,6,18]]}
+/* Left-half paths in a 100x210 box (mirrored for the right side). A leading "!" means a full-width path. */
+const MUSCLES={
+ front:{
+  traps:["M50 28C46 29 40 31 34 35C36 38 42 38 46 36C48 34 49 31 50 28Z"],
+  shoulders:["M28 36C23 37 18 42 17 50C20 54 25 53 29 49C31 44 30 40 28 36Z"],
+  chest:["M49 38C44 36 36 36 31 40C29 46 30 52 34 56C40 59 46 57 49 54Z"],
+  abdominals:["M43 58h6.4v7.6h-6.4zM43 66.6h6.4v7.6h-6.4zM43 75.2h6.4v7.6h-6.4zM43.6 83.8h5.8v7.2h-5.8z","M33 60C32 70 32 80 32 90L42 92C42 80 42 68 42 58Z"],
+  biceps:["M17 52C16 60 17 66 19 70C22 70 24 69 25 66C25 60 26 55 28 51C24 54 20 54 17 52Z"],
+  forearms:["M17 74C15 82 14 92 15 100L20 102C22 96 24 86 25 76C22 76 19 75 17 74Z"],
+  abductors:["M31 102C30 108 30 112 31 116C33 114 34 108 34 102Z"],
+  adductors:["M48 108C46 122 44 136 43 147C45 148 47 147 49 146C50 132 51 120 50 108Z"],
+  quadriceps:["M31 104C29 118 29 134 32 148C36 150 40 150 43 146C45 134 47 120 48 108C42 106 36 105 31 104Z"],
+  calves:["M31 152C30 162 30 172 32 182C35 180 39 178 41 176C43 168 44 160 44 154C40 155 35 154 31 152Z"]
+ },
+ back:{
+  traps:["!M50 26C45 28 38 31 32 35C36 40 44 46 50 56C56 46 64 40 68 35C62 31 55 28 50 26Z"],
+  shoulders:["M28 36C23 37 18 42 17 50C20 54 25 53 29 49C31 44 30 40 28 36Z"],
+  lats:["M30 50C29 58 31 68 36 80C40 82 45 80 49 76C48 66 46 58 40 52C36 52 33 51 30 50Z"],
+  "middle back":["M41 45C36 49 34 56 36 64C40 69 45 71 49 72L49 51C46 49 43 47 41 45Z"],
+  "lower back":["M49 72C45 72 41 74 38 78C38 86 40 94 44 100L49 100Z"],
+  triceps:["M17 52C16 60 17 66 19 70C22 70 24 69 25 66C25 60 26 55 28 51C24 54 20 54 17 52Z"],
+  forearms:["M17 74C15 82 14 92 15 100L20 102C22 96 24 86 25 76C22 76 19 75 17 74Z"],
+  glutes:["M50 98C42 96 33 99 31 106C30 113 35 118 43 118C48 117 50 112 50 105Z"],
+  hamstrings:["M31 120C30 132 30 142 33 150C37 152 41 151 44 148C46 138 48 128 49 120C42 123 36 122 31 120Z"],
+  calves:["M31 152C29 160 29 170 32 180C35 182 39 180 41 177C44 168 45 160 44 152C40 154 35 154 31 152Z"]
+ }
 };
-function shapeSvg(s,cls,m){
-  const c=`class="mus ${cls}" data-m="${m}"`;
-  return s[0]==="e"?`<ellipse ${c} cx="${s[1]}" cy="${s[2]}" rx="${s[3]}" ry="${s[4]}"/>`:`<rect ${c} x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="${s[5]}"/>`;
-}
+const FIBERS={front:["M38 108C39 122 39 136 38 148","M33 58C34 70 34 80 34 90"],back:["M38 124C39 134 39 142 39 149","M36 154C36 162 37 170 38 177","M38 54C38 64 39 72 40 78"]};
+const BODY_HALF="M28 36C22 37 17 42 16 50C15 58 16 66 17 72C15 80 14 90 14 100L19 103L22 100C23 92 25 82 25 74C25.5 66 26 58 29 50ZM31 102C28 118 28 134 31 150C30 158 29 168 31 178C32 186 33 192 33 198L32 204L42 204C42 198 43 192 43 186C45 174 46 164 45 154C46 140 49 124 50 108L50 102Z";
+const BODY_TORSO="M50 30C42 30 33 32 28 36C26 40 26 46 27 54C28 62 31 70 32 80C32.5 88 31 96 31 102L69 102C69 96 67.5 88 68 80C69 70 72 62 73 54C74 46 74 40 72 36C67 32 58 30 50 30Z";
+const MIRROR='transform="translate(100,0) scale(-1,1)"';
 function bodySvg(view,ex,ox){
-  const base=`<circle class="body-base" cx="50" cy="14" r="10"/><rect class="body-base" x="45" y="24" width="10" height="9" rx="3"/><rect class="body-base" x="29" y="32" width="42" height="62" rx="12"/><rect class="body-base" x="31" y="90" width="38" height="16" rx="6"/><rect class="body-base" x="14" y="44" width="14" height="52" rx="7"/><rect class="body-base" x="72" y="44" width="14" height="52" rx="7"/><rect class="body-base" x="32" y="100" width="17" height="100" rx="8"/><rect class="body-base" x="51" y="100" width="17" height="100" rx="8"/>`;
-  const parts=Object.entries(MUSCLE_SHAPES[view]).map(([m,shapes])=>{
+  const base=`<ellipse class="bb" cx="50" cy="11" rx="8.5" ry="10"/><path class="bb" d="M44 19L44 31L56 31L56 19Z"/><path class="bb" d="${BODY_TORSO}"/><path class="bb" d="${BODY_HALF}"/><path class="bb" ${MIRROR} d="${BODY_HALF}"/><ellipse class="bb" cx="16.5" cy="107" rx="3.5" ry="5"/><ellipse class="bb" cx="83.5" cy="107" rx="3.5" ry="5"/>`;
+  let mus="";
+  Object.entries(MUSCLES[view]).forEach(([m,paths])=>{
     const cls=ex.p.includes(m)?"p":ex.x.includes(m)?"x":"";
-    return shapes.map(s=>shapeSvg(s,cls,m)).join("");
-  }).join("");
-  return `<g transform="translate(${ox},0)">${base}${parts}</g>`;
+    paths.forEach(d=>{
+      const full=d[0]==="!";if(full)d=d.slice(1);
+      mus+=`<path class="mus ${cls}" data-m="${m}" d="${d}"/>`;
+      if(!full)mus+=`<path class="mus ${cls}" data-m="${m}" ${MIRROR} d="${d}"/>`;
+    });
+  });
+  const fib=FIBERS[view].map(d=>`<path class="fib" d="${d}"/><path class="fib" ${MIRROR} d="${d}"/>`).join("");
+  return `<g transform="translate(${ox},0)">${base}${mus}${fib}</g>`;
 }
 function muscleMap(ex){
-  return `<svg viewBox="0 0 230 204" role="img" aria-label="Muscles worked">${bodySvg("front",ex,5)}${bodySvg("back",ex,125)}</svg><div class="legend"><span><i style="background:#dc2626"></i>Main</span><span><i style="background:#fca5a5"></i>Helps</span><span>Front · Back</span></div>`;
+  return `<svg viewBox="0 0 230 222" role="img" aria-label="Muscles worked"><defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f05252"/><stop offset="1" stop-color="#b91c1c"/></linearGradient><linearGradient id="gx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fecaca"/><stop offset="1" stop-color="#f9a8a8"/></linearGradient></defs>${bodySvg("front",ex,5)}${bodySvg("back",ex,125)}<text class="vlab" x="55" y="219">FRONT</text><text class="vlab" x="175" y="219">BACK</text></svg><div class="legend"><span><i style="background:#dc2626"></i>Main muscles</span><span><i style="background:#fca5a5"></i>Helping muscles</span></div>`;
 }
 
 /* ---------- Exercise page + player ---------- */
