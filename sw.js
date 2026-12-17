@@ -1,7 +1,9 @@
 const CACHE = "fitness-tracker-v9";
+const DEMO_CACHE = "fitness-demos-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./demos.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
@@ -21,7 +23,7 @@ self.addEventListener("activate", event => {
       .then(keys =>
         Promise.all(
           keys
-            .filter(key => key !== CACHE)
+            .filter(key => key !== CACHE && key !== DEMO_CACHE)
             .map(key => caches.delete(key))
         )
       )
@@ -35,6 +37,21 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+
+  if (url.hostname === "cdn.jsdelivr.net" && url.pathname.includes("free-exercise-db")) {
+    event.respondWith(
+      caches.open(DEMO_CACHE).then(cache =>
+        cache.match(request, { ignoreVary: true }).then(cached =>
+          cached || fetch(request).then(response => {
+            if (response && response.ok) cache.put(request, response.clone());
+            return response;
+          })
+        )
+      )
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   const isHTML =

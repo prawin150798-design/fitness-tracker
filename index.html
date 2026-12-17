@@ -89,6 +89,15 @@ footer{max-width:1120px;margin:20px auto;color:var(--muted);font-size:11px;paddi
   <div class="right" style="margin-top:12px"><button class="btn" onclick="saveWorkoutSession()">Save workout</button></div>
 </section>
 
+<section id="exercises">
+  <div class="section-head"><div><h1>Exercises</h1><div class="muted">Tap an exercise for its animation, target muscles and a rep counter.</div></div></div>
+  <div class="card"><div class="d-actions"><button id="cacheBtn" class="btn secondary" onclick="cacheDemos()">Save demos for offline</button><span id="cacheMsg" class="small muted"></span></div></div>
+  <div id="exerciseGrid" class="ex-grid" style="margin-top:12px"></div>
+  <div class="small muted" style="margin-top:12px">Animations: free-exercise-db (public domain).</div>
+</section>
+
+<section id="exercise"><div id="exerciseView"></div></section>
+
 <section id="body">
   <div class="section-head"><div><h1>Body</h1><div class="muted">Log weight and measurements consistently, ideally under similar conditions.</div></div></div>
   <div class="grid g2">
@@ -229,14 +238,14 @@ const PLAN = {
   },
 
   Tuesday: {
-    focus: "Lower Body + Core — 3 Round-Based Blocks",
+    focus: "Lower Body + Core (3 supersets, ~30 min)",
     exercises: [
-      ["Goblet Squat — 3-sec Lower + 2-sec Pause", "BLOCK A · Round 1 movement · quads/glutes · 3 rounds of 8–12 reps. Lower for 3 seconds and pause 2 seconds at the bottom. Go straight into hip thrusts; rest 90 sec after the pair.", 3, 8, 12, 0],
-      ["Hip Thrust — DBs on Lap", "BLOCK A · Round 2 movement · glutes · 3 rounds of 10–15 reps. Place dumbbells securely on your lap. This completes each Block A round; rest 90 sec before repeating.", 3, 10, 15, 90],
-      ["Single-leg RDL", "BLOCK B · Round 1 movement · hamstrings/glutes · 3 rounds of 8 reps per side. Hold a dumbbell, hinge with control and use light support for balance if needed. Go straight into single-leg calf raises.", 3, 8, 8, 0],
-      ["Single-leg Calf Raise — Hold Same DB", "BLOCK B · Round 2 movement · calves · 3 rounds of 12 reps per side. Use the same dumbbell as the RDL; you may raise on the leg you just hinged on. Rest 75 sec after the pair.", 3, 12, 12, 75],
-      ["Suitcase Carry", "BLOCK C · Round 1 movement · core/grip · 2 rounds of 45–60 seconds per side. Stay tall and resist leaning. Move straight into dead bugs.", 2, 45, 60, 0],
-      ["Dead Bug", "BLOCK C · Round 2 movement · core · 2 rounds of 8 reps per side. Move slowly and keep your lower back gently pressed down. Rest 45 sec after each round.", 2, 8, 8, 45]
+      ["Goblet Squat — Both DBs", "A1 · quads/glutes · both DBs (~20 kg total) or loaded backpack at chest, lower 3 sec, pause 2 sec at the bottom · go straight into A2", 3, 8, 12, 10],
+      ["Hip Thrust — DBs on Lap", "A2 · glutes · DBs on your lap, pause 1 sec at the top · rest 90 sec, then repeat A1", 3, 10, 15, 90],
+      ["Single-leg RDL", "B1 · hamstrings/glutes · 10–12 kg, each side, light fingertip support for balance · go straight into B2", 3, 8, 10, 10],
+      ["Single-leg Calf Raise — Holding DB", "B2 · calves · each side, full range, pause 1 sec at the top · rest 75 sec, then repeat B1", 3, 12, 20, 75],
+      ["Suitcase Carry", "C1 · carry · seconds per side, 12 kg, stay tall, no leaning · go straight into C2", 2, 45, 60, 10],
+      ["Dead Bug", "C2 · core · reps per side, slow, low back flat on the floor · rest 45 sec, then repeat C1", 2, 8, 12, 45]
     ]
   },
 
@@ -376,10 +385,14 @@ function toggleRestPanel(e){
 document.addEventListener("click",()=>document.getElementById("restPanel").classList.remove("open"));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tickRest()});
 
-const tabs=[["dashboard","Dashboard"],["workout","Workout"],["body","Body"],["history","History"],["settings","Settings"]];
+let lastTab="dashboard";
+const tabs=[["dashboard","Dashboard"],["workout","Workout"],["exercises","Exercises"],["body","Body"],["history","History"],["settings","Settings"]];
 document.getElementById("nav").innerHTML=tabs.map(([id,label])=>`<button class="tab ${id==="dashboard"?"active":""}" data-tab="${id}">${label}</button>`).join("");
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(id){
+  if(typeof stopPlayer==="function"){stopPlayer();stopTimedCounter()}
+  if(id!=="exercise")lastTab=id;
+  if(location.hash.startsWith("#ex-"))history.replaceState(null,"",location.pathname+location.search);
   document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===id));
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
   if(id==="dashboard")renderDashboard();
@@ -388,6 +401,7 @@ function showTab(id){
   if(id==="habits")renderHabits();
   if(id==="food")renderFood();
   if(id==="history")renderHistory();
+  if(id==="exercises"&&typeof renderExercises==="function")renderExercises();
 }
 
 function apiUrl(action){return settings.sheetUrl+"?action="+encodeURIComponent(action)}
@@ -479,7 +493,7 @@ function renderDashboard(){
   drawLine("waistChart",m.map(x=>[x.date,x.waist]).filter(x=>x[1]!=null),"in");
   const day=new Date().toLocaleDateString("en-US",{weekday:"long"});
   const p=PLAN[day];
-  document.getElementById("todayPlan").innerHTML=p.exercises.length?`<div class="pill">${p.focus}</div><ul>${p.exercises.map(x=>`<li>${esc(x[0])} — ${x[3]}×${x[4]}</li>`).join("")}</ul>`:`<div class="notice">${p.focus}. Keep activity easy today.</div>`;
+  document.getElementById("todayPlan").innerHTML=p.exercises.length?`<div class="pill">${p.focus}</div><ul>${p.exercises.map(x=>`<li>${esc(x[0])} — ${x[3]}×${x[4]} ${typeof demoLink==="function"?demoLink(x[0],"▶"):""}</li>`).join("")}</ul>`:`<div class="notice">${p.focus}. Keep activity easy today.</div>`;
   const rec=recoveryScore();
   // Recovery score is retained for possible future workout-only recovery features.
 }
@@ -727,7 +741,7 @@ function renderWorkoutForm(){
   document.getElementById("workoutForm").innerHTML=p.exercises.map((e,idx)=>{
     const s=suggestion(e[0],e[3],e[4]);
     const saved=draft.exercises?.[e[0]];
-    const rest=e[5]??60;
+    const rest=e[5]||60;
     const sets=Array.from({length:e[2]},(_,i)=>{
       const weight=saved?.weights?.[i] ?? s.weight;
       const reps=saved?.reps?.[i] ?? s.reps;
@@ -744,7 +758,7 @@ function renderWorkoutForm(){
 
     return `<div class="exercise">
       <div class="exercise-top">
-        <div><div class="exercise-name">${esc(e[0])}</div><div class="meta">${esc(e[1])} · target ${e[2]} sets × ${e[3]}–${e[4]} · rest ${rest}s</div></div>
+        <div><div class="exercise-name">${esc(e[0])}</div><div class="meta">${esc(e[1])} · target ${e[2]} sets × ${e[3]}–${e[4]} · rest ${rest}s</div>${typeof demoLink==="function"?demoLink(e[0],"▶ Demo · muscles · rep counter"):""}</div>
         <span class="pill">${esc(s.note)}</span>
       </div>
       <div class="sets">${sets}</div>
@@ -855,5 +869,6 @@ window.addEventListener("offline",()=>setStatus("Offline",""));
 if(navigator.onLine)setTimeout(syncAll,600);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+<script src="demos.js"></script>
 </body>
 </html>
